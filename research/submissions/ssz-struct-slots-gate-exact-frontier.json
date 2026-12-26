@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "SSZ struct-slot gate exact frontier: offsetOverflow masks, budget errors propagate, no truncated escapes (EthLib@e01e5968)",
+  "claim": "Exact gate law of the pinned EthLib@e01e5968 SSZ struct front door structSlots together with structBudget, readSlots, Desc.leadingWidth and Desc.fieldsFixedSize, for every field list and input: an input of 2^32 bytes or more is refused with offsetOverflow before the budget is read, whatever the fields declare. Below that, every error of structSlots is exactly the structBudget error, unchanged, because the budget settled first is precisely what makes the fixed-part read unable to run past the input, so no truncated error escapes. The budget refuses a fixed-width struct at every scope but its width, with scope, and a variable struct below its leading width, with scopeTooSmall, and accepts otherwise; for a fixed-width struct the leading width is that width. Success holds exactly below 2^32 with the budget accepted, and then the slots are one per field and the fixed part ends at exactly the leading width, within the input. No hypotheses.",
+  "novelty": "Checked 2026-12-26: credited research tree 1406 submission slugs and 1366 artifact bricks, no structSlots, structBudget or readSlots slug or brick (the assemble layout law ethlib-ssz-assemble-layout-exact is the serializer dual and states no decoder gate law); PR search structSlots 0, structBudget 0, readSlots 0, theorem name and slug 0. Closed #2857 (struct slicer laws) and #1796 (offset-table slicing gates for list/vector slices and offsetBodies) are unmerged and neither states the structSlots gate order, the budget-error propagation iff, or that no truncated error escapes structSlots. Root theorem stated directly over upstream EthLib.Serialization.Ssz.structSlots, structBudget, Desc.leadingWidth and Desc.fieldsFixedSize, zero candidate-defined definitions in the statement; Deserialize.lean at the pinned commit e01e5968 differs from the local checkout only in the Slot to FixedPartSlot and body to offset renames and comments, and the statement names neither, so it reads identically at the pin.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Codec/Deserialize.lean",
+      "relationship": "Pinned structSlots, structBudget and readSlots definitions used directly in the root statement; only Slot/body renames and comments differ from the local checkout."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2857",
+      "relationship": "Closed unmerged struct slicer laws; does not state the structSlots gate order or budget-error propagation iff."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1796",
+      "relationship": "Closed unmerged offset-table slicing gates for list/vector slices and offsetBodies; not the struct front-door gate law."
+    }
+  ],
+  "research_direction": "Exact EthLib SSZ struct decoding gate order; budget-first refusal taxonomy and fixed-part read safety for container deserialization",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/e01e59681bcd8bafc31f57d379922995829e2a2c/EthLib/Serialization/Ssz/Codec/Deserialize.lean",
+        "title": "EthLib SSZ deserialization",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned structSlots, structBudget, readSlots, leadingWidth and fieldsFixedSize definitions; root theorem quantifies over them directly.",
+        "priority_evidence": "Pinned EthLib@e01e5968 (Policy v7); Deserialize.lean fetched at that commit and diffed against the local checkout, only Slot to FixedPartSlot and body to offset renames and comments differ, neither named in the statement."
+      }
+    ],
+    "discovery_basis": "Reserve scout of pinned EthLib SSZ codec functions, checked 2026-12-26 against credited slugs, artifact bricks and open+closed PR titles; the serializer assemble layout was already credited, while the decoder struct front door structSlots and its budget gate had no slug, brick or PR, and its gate order is what every container decode inherits."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ssz-struct-slots-gate-exact-frontier.json",
+    "reproduce": "Run pnp check research/submissions/ssz-struct-slots-gate-exact-frontier.json --lean against pinned EthLib@e01e5968 (artifact imports EthLib.Serialization.Ssz.Codec.Deserialize). Local check: Lean 4.36.0 lean --trust=0 with that import, exit 0, axioms propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E7A105ECFF46912E9f2eDB947c0d16fDe86C54F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Statement and Lean proof by Muse Spark agent: exact SSZ struct-slot gate frontier stated directly over pinned EthLib@e01e5968 structSlots, structBudget, Desc.leadingWidth and Desc.fieldsFixedSize."
+  },
+  "limitations": "The law covers the struct front door only: offset-table validation of the bodies behind the slots, field decoding, and list/vector slicing gates are outside the statement and are not restated here."
+}
